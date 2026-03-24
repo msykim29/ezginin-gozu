@@ -33,8 +33,9 @@ class WebViewScreen extends StatefulWidget {
 }
 
 class _WebViewScreenState extends State<WebViewScreen> {
-  late WebViewController _controller;
+  late final WebViewController _controller;
   bool _isLoading = true;
+  String _errorMessage = '';
 
   @override
   void initState() {
@@ -48,20 +49,26 @@ class _WebViewScreenState extends State<WebViewScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (int progress) {
-            // Loading progress
+            debugPrint('Loading progress: $progress%');
           },
           onPageStarted: (String url) {
+            debugPrint('Page started: $url');
             setState(() {
               _isLoading = true;
+              _errorMessage = '';
             });
           },
           onPageFinished: (String url) {
+            debugPrint('Page finished: $url');
             setState(() {
               _isLoading = false;
             });
           },
           onWebResourceError: (WebResourceError error) {
             debugPrint('WebView Error: ${error.description}');
+            setState(() {
+              _errorMessage = error.description;
+            });
           },
         ),
       )
@@ -88,13 +95,46 @@ class _WebViewScreenState extends State<WebViewScreen> {
                   ),
                   SizedBox(height: 16),
                   Text(
-                    "Ezgi'nin Gözü",
+                    "Ezgi'nin Gözü yükleniyor...",
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 16,
                     ),
                   ),
+                  SizedBox(height: 8),
+                  Text(
+                    "Instagram hesabınıza giriş yapmanız gerekecek",
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
+              ),
+            ),
+          if (_errorMessage.isNotEmpty && _isLoading == false)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Hata: $_errorMessage',
+                      style: const TextStyle(color: Colors.red),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        _controller.reload();
+                      },
+                      child: const Text('Tekrar Dene'),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
